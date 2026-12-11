@@ -699,49 +699,10 @@
                         </div>
                         <span class="text-xs text-stone-500"><span class="text-red-600 font-bold">*</span> Required</span>
                     </div>
-
-                    <!-- Q11: Evening Rehearsal & Shoot Availability (Multi-select) -->
-                    <div id="q11-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
-                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
-                            <span class="text-spotlightOrange mr-1">11.</span> Evening Rehearsal &amp; Shoot Availability <span class="text-red-600">*</span>
-                        </label>
-                        <p class="text-xs sm:text-sm text-stone-500 mb-4">Which SMS AKS Evening slots work best for table reads, shoots, and rehearsals?</p>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
-                                <input type="checkbox" name="availability" value="Monday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
-                                <span class="text-sm font-medium text-stageDark">Monday Evening</span>
-                            </label>
-                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
-                                <input type="checkbox" name="availability" value="Tuesday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
-                                <span class="text-sm font-medium text-stageDark">Tuesday Evening</span>
-                            </label>
-                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
-                                <input type="checkbox" name="availability" value="Wednesday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
-                                <span class="text-sm font-medium text-stageDark">Wednesday Evening</span>
-                            </label>
-                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
-                                <input type="checkbox" name="availability" value="Thursday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
-                                <span class="text-sm font-medium text-stageDark">Thursday Evening</span>
-                            </label>
-                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
-                                <input type="checkbox" name="availability" value="Friday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
-                                <span class="text-sm font-medium text-stageDark">Friday Evening</span>
-                            </label>
-                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
-                                <input type="checkbox" name="availability" value="Weekend Special Shoots" class="w-4 h-4 accent-spotlightOrange rounded">
-                                <span class="text-sm font-medium text-stageDark">Weekend Special Shoots</span>
-                            </label>
-                        </div>
-                        <p id="err-availability" class="hidden mt-2.5 text-xs font-semibold text-red-600 flex items-center gap-1">
-                            <span>&#9888;</span> Please select at least one available time slot.
-                        </p>
-                    </div>
-
                     <!-- Q12: Preferred First Club Activity -->
                     <div id="q12-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
                         <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
-                            <span class="text-spotlightOrange mr-1">12.</span> Preferred First Club Activity <span class="text-red-600">*</span>
+                            <span class="text-spotlightOrange mr-1">11.</span> Preferred First Club Activity <span class="text-red-600">*</span>
                         </label>
                         <p class="text-xs sm:text-sm text-stone-500 mb-4">What should our very first production project be?</p>
 
@@ -771,7 +732,7 @@
                     <!-- Q13: Audition or Table-Read Willingness -->
                     <div id="q13-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
                         <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
-                            <span class="text-spotlightOrange mr-1">13.</span> Are you willing to participate in an informal audition or creative table-read? <span class="text-red-600">*</span>
+                            <span class="text-spotlightOrange mr-1">12.</span> Are you willing to participate in an informal audition or creative table-read? <span class="text-red-600">*</span>
                         </label>
                         <p class="text-xs sm:text-sm text-stone-500 mb-4">Don't worry—our auditions are relaxed, friendly, and supportive!</p>
 
@@ -798,7 +759,7 @@
                     <div id="q14-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <label for="creativePitch" class="block text-base sm:text-lg font-bold text-stageDark">
-                                <span class="text-spotlightOrange mr-1">14.</span> Creative Pitch / Notes for Raheel &amp; Arham
+                                <span class="text-spotlightOrange mr-1">13.</span> Creative Pitch / Notes for Raheel &amp; Arham
                             </label>
                             <span class="text-xs font-medium text-stone-400">Optional</span>
                         </div>
@@ -1036,7 +997,6 @@
                     !!document.querySelector("input[name='experience']:checked"),
                     document.querySelectorAll("input[name='genres']:checked").length > 0,
                     !!document.querySelector("input[name='confidence']:checked"),
-                    document.querySelectorAll("input[name='availability']:checked").length > 0,
                     !!document.querySelector("input[name='firstActivity']:checked"),
                     !!document.querySelector("input[name='auditionWillingness']:checked")
                 ];
@@ -1109,12 +1069,8 @@
                     setFieldError("q10-block", "err-confidence", !confChecked);
                     if (!confChecked && !firstBadEl) firstBadEl = byId("q10-block");
                 } else if (pageNum === 3) {
-                    var availLen = document.querySelectorAll("input[name='availability']:checked").length;
                     var actChecked = document.querySelector("input[name='firstActivity']:checked");
                     var audChecked = document.querySelector("input[name='auditionWillingness']:checked");
-
-                    setFieldError("q11-block", "err-availability", availLen === 0);
-                    if (availLen === 0 && !firstBadEl) firstBadEl = byId("q11-block");
 
                     setFieldError("q12-block", "err-firstActivity", !actChecked);
                     if (!actChecked && !firstBadEl) firstBadEl = byId("q12-block");
@@ -1211,7 +1167,6 @@
                     "Favorite Genres: " + data.genres.join(", "),
                     "Equipment/Software: " + (data.equipment.length ? data.equipment.join(", ") : "None specified"),
                     "Stage/Camera Confidence: " + data.confidence,
-                    "Evening Availability: " + data.availability.join(", "),
                     "Preferred First Project: " + data.firstActivity,
                     "Audition / Table-Read: " + data.auditionWillingness,
                     "Creative Pitch / Note: " + (data.creativePitch || "N/A")
@@ -1254,7 +1209,6 @@
                     "Favorite Genres": submission.genres.join(", "),
                     "Equipment & Software": submission.equipment.length ? submission.equipment.join(", ") : "None specified",
                     "Stage & Camera Confidence": submission.confidence,
-                    "Evening Availability": submission.availability.join(", "),
                     "Preferred First Club Activity": submission.firstActivity,
                     "Audition / Table-Read Willingness": submission.auditionWillingness,
                     "Creative Pitch / Notes for Raheel & Arham": submission.creativePitch || "None provided"
@@ -1306,7 +1260,6 @@
                     genres: collectCheckedValues("genres"),
                     equipment: collectCheckedValues("equipment"),
                     confidence: getRadioValue("confidence"),
-                    availability: collectCheckedValues("availability"),
                     firstActivity: getRadioValue("firstActivity"),
                     auditionWillingness: getRadioValue("auditionWillingness"),
                     creativePitch: byId("creativePitch") ? byId("creativePitch").value.trim() : ""
@@ -1363,7 +1316,6 @@
                         '<div><span class="text-stone-500">Experience:</span> ' + escapeHtml(submission.experience) + '</div>' +
                         '<div><span class="text-stone-500">Genres:</span> ' + escapeHtml(submission.genres.join(", ")) + '</div>' +
                         '<div><span class="text-stone-500">Confidence:</span> ' + escapeHtml(submission.confidence) + '</div>' +
-                        '<div><span class="text-stone-500">Availability:</span> ' + escapeHtml(submission.availability.join(", ")) + '</div>' +
                         '<div><span class="text-stone-500">First Project Vote:</span> ' + escapeHtml(submission.firstActivity) + '</div>' +
                         '<div><span class="text-stone-500">Audition Willingness:</span> ' + escapeHtml(submission.auditionWillingness) + '</div>' +
                         (submission.creativePitch ? '<div><span class="text-stone-500">Pitch / Notes:</span> ' + escapeHtml(submission.creativePitch) + '</div>' : '');
@@ -1482,7 +1434,7 @@
                 var headers = [
                     "Reference Code", "Submitted At", "Full Name", "Grade", "Section",
                     "Contact", "Referral Source", "Creative Roles", "Experience",
-                    "Genres", "Equipment", "Confidence", "Availability",
+                    "Genres", "Equipment", "Confidence",
                     "First Activity", "Audition Willingness", "Creative Pitch"
                 ];
                 var rows = [headers.join(",")];
@@ -1492,7 +1444,7 @@
                         r.referenceCode, r.submittedAt, r.fullName, r.grade, r.section,
                         r.contactInfo, r.referralSource, (r.interests || []).join("; "), r.experience,
                         (r.genres || []).join("; "), (r.equipment || []).join("; "), r.confidence,
-                        (r.availability || []).join("; "), r.firstActivity, r.auditionWillingness, r.creativePitch
+                        r.firstActivity, r.auditionWillingness, r.creativePitch
                     ].map(function (v) {
                         return '"' + String(v || "").replace(/"/g, '""') + '"';
                     });
