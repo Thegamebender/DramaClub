@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS AKS EVENING | FILM AND DRAMA CLUB</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Inter & Playfair Display for theatrical accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        stageDark: '#14110F',
+                        stageCharcoal: '#1F1A17',
+                        spotlightOrange: '#C95B24',
+                        spotlightOrangeHover: '#B04A17',
+                        spotlightYellow: '#F2C94C',
+                        parchmentBg: '#F4ECE4',
+                        parchmentCard: '#FFFDFB',
+                        parchmentMuted: '#EAE0D5'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Warm stage-parchment backdrop matching SurveyMars card elevation */
+        body {
+            background-color: #EFE5DC;
+            background-image:
+                radial-gradient(at 15% 15%, rgba(201, 91, 36, 0.12) 0px, transparent 50%),
+                radial-gradient(at 85% 85%, rgba(242, 201, 76, 0.14) 0px, transparent 50%);
+            min-height: 100vh;
+            color: #1F1A17;
+        }
+
+        /* Animated checkmark for completion screen */
+        @keyframes scaleIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes drawCheck {
+            0% { stroke-dashoffset: 60; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        .animate-badge {
+            animation: scaleIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-check-path {
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: drawCheck 0.5s ease-out 0.3s forwards;
+        }
+
+        .view-transition {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        /* Option card selection states */
+        .option-card {
+            transition: all 0.18s ease;
+        }
+        .option-card:hover {
+            border-color: #C95B24;
+            background-color: #FFF8F3;
+        }
+        .option-card.selected {
+            border-color: #C95B24;
+            background-color: #FDF3EC;
+            box-shadow: 0 2px 8px rgba(201, 91, 36, 0.12);
+        }
+
+        /* Shake animation for required field validation */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-card {
+            animation: shakeError 0.4s ease-in-out;
+            border-color: #DC2626 !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-spotlightOrange selection:text-white pb-14">
+
+    <!-- Top Sticky Progress Bar -->
+    <div id="progressBarWrapper" class="fixed top-0 left-0 right-0 z-40 bg-stageDark/95 backdrop-blur-sm border-b border-white/10 shadow-md transition-opacity duration-300">
+        <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-stone-200 truncate">
+                <span class="inline-block w-2 h-2 rounded-full bg-spotlightYellow animate-pulse"></span>
+                <span class="truncate">SMS AKS EVENING &bull; Film &amp; Drama Club</span>
+                <span id="topPageIndicator" class="ml-1 px-2 py-0.5 rounded bg-white/10 text-spotlightYellow text-[11px] font-bold">Page 1 of 3</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-24 sm:w-36 h-2 bg-stone-800 rounded-full overflow-hidden">
+                    <div id="progressFill" class="h-full bg-gradient-to-r from-spotlightOrange to-spotlightYellow rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <span id="progressText" class="text-xs font-semibold text-spotlightYellow w-9 text-right">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-[800px] mx-auto pt-14 sm:pt-16 px-3 sm:px-5">
+
+        <!-- Custom Toast Notification -->
+        <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-stageDark text-white px-4 py-3 rounded-xl shadow-2xl border border-spotlightOrange/40 flex items-center gap-3 transition-all">
+            <span id="toastIcon" class="text-spotlightYellow text-lg">&#9733;</span>
+            <p id="toastMessage" class="text-sm font-medium leading-snug"></p>
+        </div>
+
+        <!-- Hidden Iframe & Native POST Form for FormSubmit (avoids page reload & supports first-time activation) -->
+        <iframe name="formsubmit_iframe" id="formsubmit_iframe" title="FormSubmit Submission Target" class="hidden"></iframe>
+        <form id="nativeFormSubmitProxy" action="https://formsubmit.co/juneasad12@gmail.com" method="POST" target="formsubmit_iframe" class="hidden">
+            <input type="hidden" name="_subject" id="proxySubject">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_captcha" value="false">
+            <div id="proxyDynamicFields"></div>
+        </form>
+
+        <!-- ========================================================= -->
+        <!-- MAIN SURVEY WRAPPER CARD                                  -->
+        <!-- ========================================================= -->
+        <div id="surveyContainer" class="bg-parchmentCard rounded-2xl shadow-xl border border-stone-200/80 overflow-hidden view-transition">
+
+            <!-- Custom SVG Header Banner Inspired by the Film & Drama Club Poster -->
+            <div class="relative w-full bg-stageDark overflow-hidden pointer-events-none select-none">
+                <svg viewBox="0 0 800 300" class="w-full h-auto block pointer-events-none" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Film and Drama Club Spotlight Banner">
+                    <defs>
+                        <linearGradient id="orangeBeam" x1="50%" y1="0%" x2="50%" y2="100%">
+                            <stop offset="0%" stop-color="#D9682B" stop-opacity="0.95"/>
+                            <stop offset="65%" stop-color="#C95B24" stop-opacity="0.92"/>
+                            <stop offset="100%" stop-color="#B84D19" stop-opacity="0.98"/>
+                        </linearGradient>
+
+                        <linearGradient id="yellowBeam" x1="100%" y1="0%" x2="20%" y2="85%">
+                            <stop offset="0%" stop-color="#F2C94C" stop-opacity="0.95"/>
+                            <stop offset="60%" stop-color="#E5B535" stop-opacity="0.72"/>
+                            <stop offset="100%" stop-color="#C95B24" stop-opacity="0"/>
+                        </linearGradient>
+
+                        <pattern id="filmStrip" x="0" y="0" width="36" height="24" patternUnits="userSpaceOnUse">
+                            <rect x="0" y="0" width="36" height="24" fill="#231D19" fill-opacity="0.65"/>
+                            <rect x="4" y="2" width="5" height="3" rx="0.8" fill="#14110F"/>
+                            <rect x="16" y="2" width="5" height="3" rx="0.8" fill="#14110F"/>
+                            <rect x="28" y="2" width="5" height="3" rx="0.8" fill="#14110F"/>
+                            <rect x="4" y="19" width="5" height="3" rx="0.8" fill="#14110F"/>
+                            <rect x="16" y="19" width="5" height="3" rx="0.8" fill="#14110F"/>
+                            <rect x="28" y="19" width="5" height="3" rx="0.8" fill="#14110F"/>
+                            <rect x="3" y="7" width="30" height="10" fill="#2E2621" fill-opacity="0.5"/>
+                        </pattern>
+                    </defs>
+
+                    <!-- Deep Charcoal Stage Background -->
+                    <rect width="800" height="300" fill="#14110F"/>
+
+                    <!-- Decorative Diagonal Film Strips -->
+                    <g transform="rotate(-24 120 80)">
+                        <rect x="-40" y="20" width="380" height="34" fill="url(#filmStrip)"/>
+                    </g>
+                    <g transform="rotate(14 660 200)">
+                        <rect x="450" y="150" width="420" height="34" fill="url(#filmStrip)"/>
+                    </g>
+                    <g transform="rotate(-8 400 110)">
+                        <rect x="-20" y="95" width="840" height="28" fill="url(#filmStrip)" opacity="0.45"/>
+                    </g>
+
+                    <!-- Main Center Stage Spotlight Cone -->
+                    <polygon points="315,0 485,0 695,235 105,235" fill="url(#orangeBeam)"/>
+
+                    <!-- Secondary Golden Yellow Angled Light Ray -->
+                    <polygon points="680,12 725,45 545,210 385,120" fill="url(#yellowBeam)"/>
+                    <g transform="translate(692, 18) rotate(38)">
+                        <rect x="-14" y="-10" width="28" height="22" rx="3" fill="#0B0908" stroke="#F2C94C" stroke-width="1.5"/>
+                        <line x1="-18" y1="12" x2="18" y2="12" stroke="#F2C94C" stroke-width="2.5"/>
+                    </g>
+
+                    <!-- Golden Stars & Sparkles -->
+                    <g fill="#F2C94C">
+                        <polygon points="68,26 74,42 91,43 78,53 82,69 68,59 54,69 58,53 45,43 62,42" transform="rotate(-10 68 48)"/>
+                        <polygon points="122,22 125,30 133,31 127,36 129,44 122,39 115,44 117,36 111,31 119,30" transform="scale(0.85) translate(22, 5)"/>
+                        <path d="M 46 105 Q 54 105 54 96 Q 54 105 63 105 Q 54 105 54 114 Q 54 105 46 105 Z"/>
+                        <path d="M 96 135 Q 102 135 102 128 Q 102 135 109 135 Q 102 135 102 142 Q 102 135 96 135 Z"/>
+                        <polygon points="615,24 619,34 630,35 621,42 624,52 615,46 606,52 609,42 600,35 611,34" transform="scale(0.9) translate(65, 4)"/>
+                        <polygon points="565,36 568,43 576,44 570,49 572,56 565,52 558,56 560,49 554,44 562,43" transform="scale(0.75) translate(185, 14)"/>
+                        <path d="M 738 115 Q 748 115 748 104 Q 748 115 758 115 Q 748 115 748 126 Q 748 115 738 115 Z"/>
+                        <path d="M 718 168 Q 724 168 724 161 Q 724 168 730 168 Q 724 168 724 175 Q 724 168 718 168 Z"/>
+                    </g>
+
+                    <!-- Performer Silhouettes on Stage -->
+                    <g fill="#14110F">
+                        <g transform="translate(225, 142)">
+                            <circle cx="15" cy="14" r="9"/>
+                            <path d="M 6 10 Q 15 3 25 9 L 21 13 L 6 12 Z"/>
+                            <path d="M 10 24 L 24 26 L 48 6 L 54 11 L 28 36 L 24 58 L 8 56 L 0 38 L -14 26 L -8 19 L 8 28 Z"/>
+                            <path d="M 10 55 L 22 57 L 36 93 L 24 94 L 13 68 L 2 84 L -6 77 Z"/>
+                            <path d="M 14 22 L 24 54 L 16 55 L 9 25 Z"/>
+                        </g>
+
+                        <g transform="translate(395, 146)">
+                            <circle cx="8" cy="12" r="9.5"/>
+                            <path d="M -4 23 L 20 23 L 34 14 L 39 20 L 22 33 L 22 52 L -6 52 L -10 34 L -34 36 L -35 28 L -10 25 Z"/>
+                            <path d="M -5 50 L 9 50 L 5 72 L -18 70 L -24 62 L -16 58 L -6 63 Z"/>
+                            <path d="M 8 50 L 22 50 L 34 66 L 46 63 L 48 70 L 29 75 L 14 60 Z"/>
+                        </g>
+
+                        <g transform="translate(555, 143)">
+                            <circle cx="12" cy="13" r="9"/>
+                            <path d="M 4 8 Q 14 2 23 11 Q 26 20 20 23 L 4 20 Z"/>
+                            <path d="M 6 24 L 18 24 L 32 34 L 40 22 L 46 26 L 34 43 L 20 35 L 28 68 L -4 68 L 4 36 L -14 39 L -24 27 L -18 22 L -10 31 Z"/>
+                            <path d="M 4 67 L 11 67 L 8 88 L 1 88 Z"/>
+                            <path d="M 15 67 L 22 67 L 29 91 L 21 92 Z"/>
+                        </g>
+                    </g>
+
+                    <!-- Stage Floor Banner Strip -->
+                    <rect x="0" y="233" width="800" height="67" fill="#14110F"/>
+                    <line x1="0" y1="233" x2="800" y2="233" stroke="#C95B24" stroke-width="2"/>
+
+                    <text x="400" y="266" text-anchor="middle" fill="#C95B24" font-family="'Playfair Display', Georgia, serif" font-weight="900" font-size="31" letter-spacing="3">
+                        FILM AND DRAMA CLUB
+                    </text>
+                    <text x="400" y="288" text-anchor="middle" fill="#A89F96" font-family="'Inter', sans-serif" font-weight="700" font-size="12" letter-spacing="2.5">
+                        SMS AKS EVENING &bull; LED AND CO-LED BY RAHEEL AND ARHAM
+                    </text>
+                </svg>
+            </div>
+
+            <!-- Survey Header & Stepper -->
+            <div class="px-6 sm:px-10 pt-7 pb-6 border-b border-stone-200 bg-gradient-to-b from-white to-parchmentCard">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-spotlightOrange/15 text-spotlightOrange border border-spotlightOrange/30">
+                        <svg class="w-3.5 h-3.5 pointer-events-none" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"/></svg>
+                        Member Intake &amp; Audition Survey
+                    </span>
+                    <button type="button" id="openLeadsModalBtn" class="cursor-pointer text-xs font-semibold text-stone-500 hover:text-spotlightOrange underline underline-offset-2 transition-colors flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span class="pointer-events-none">Club Leads Dashboard (<span id="savedCountBadge">0</span>)</span>
+                    </button>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-stageDark tracking-tight leading-tight">
+                    SMS AKS EVENING | FILM AND DRAMA CLUB
+                </h1>
+                <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
+                    Welcome to the official registration and creative interest survey for the <strong class="text-stageDark">Film and Drama Club</strong>, led and co-led by <strong class="text-spotlightOrange">Raheel and Arham</strong>. Complete the 3 quick steps below to join our cast or production crew!
+                </p>
+
+                <!-- 3-Page Visual Stepper -->
+                <div class="mt-6 pt-5 border-t border-stone-200/80">
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4" id="stepIndicatorBar">
+                        <div class="step-pill flex items-center gap-2.5 p-2.5 rounded-xl border border-spotlightOrange bg-spotlightOrange/10 transition-all" data-step-tab="1">
+                            <span class="step-num w-7 h-7 rounded-lg bg-spotlightOrange text-white font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-spotlightOrange">Page 1 of 3</div>
+                                <div class="text-xs font-bold text-stageDark truncate">Identity &amp; Class</div>
+                            </div>
+                        </div>
+                        <div class="step-pill flex items-center gap-2.5 p-2.5 rounded-xl border border-stone-200 bg-stone-50 transition-all" data-step-tab="2">
+                            <span class="step-num w-7 h-7 rounded-lg bg-stone-200 text-stone-600 font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Page 2 of 3</div>
+                                <div class="text-xs font-bold text-stone-600 truncate">Roles &amp; Taste</div>
+                            </div>
+                        </div>
+                        <div class="step-pill flex items-center gap-2.5 p-2.5 rounded-xl border border-stone-200 bg-stone-50 transition-all" data-step-tab="3">
+                            <span class="step-num w-7 h-7 rounded-lg bg-stone-200 text-stone-600 font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Page 3 of 3</div>
+                                <div class="text-xs font-bold text-stone-600 truncate">Schedule &amp; Pitch</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Page Questionnaire Form -->
+            <form id="clubSurveyForm" novalidate class="px-6 sm:px-10 py-8">
+
+                <!-- ========================================================= -->
+                <!-- PAGE 1: MEMBER IDENTITY & CLASS DETAILS (5 QUESTIONS)     -->
+                <!-- ========================================================= -->
+                <div id="surveyPage1" class="survey-page space-y-6">
+                    <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-spotlightOrange">Step 1 of 3</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-stageDark">Member Identity &amp; Class Details</h2>
+                        </div>
+                        <span class="text-xs text-stone-500"><span class="text-red-600 font-bold">*</span> Required</span>
+                    </div>
+
+                    <!-- Q1: Full Name -->
+                    <div id="q1-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label for="fullName" class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">01.</span> Full Name <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-3.5">Enter your full name as it appears on your school roster.</p>
+                        <input
+                            type="text"
+                            id="fullName"
+                            name="fullName"
+                            placeholder="e.g., Zoya Ahmed"
+                            class="w-full rounded-xl border border-stone-300 bg-stone-50/60 px-4 py-3 text-sm sm:text-base text-stageDark placeholder-stone-400 focus:border-spotlightOrange focus:bg-white focus:outline-none focus:ring-2 focus:ring-spotlightOrange/20 transition-all"
+                        >
+                        <p id="err-fullName" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please enter your full name to continue.
+                        </p>
+                    </div>
+
+                    <!-- Q2: Grade (Strictly Grades 6 to 10) -->
+                    <div id="q2-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">02.</span> Grade <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-3.5">Select your current grade (Grade 6, Grade 7, Grade 8, Grade 9, or Grade 10 only).</p>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="gradeGrid">
+                            <label class="option-card flex items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-bold text-stageDark">
+                                <input type="radio" name="grade" value="Grade 6" class="sr-only">
+                                <span>Grade 6</span>
+                            </label>
+                            <label class="option-card flex items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-bold text-stageDark">
+                                <input type="radio" name="grade" value="Grade 7" class="sr-only">
+                                <span>Grade 7</span>
+                            </label>
+                            <label class="option-card flex items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-bold text-stageDark">
+                                <input type="radio" name="grade" value="Grade 8" class="sr-only">
+                                <span>Grade 8</span>
+                            </label>
+                            <label class="option-card flex items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-bold text-stageDark">
+                                <input type="radio" name="grade" value="Grade 9" class="sr-only">
+                                <span>Grade 9</span>
+                            </label>
+                            <label class="option-card col-span-2 sm:col-span-1 flex items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-bold text-stageDark">
+                                <input type="radio" name="grade" value="Grade 10" class="sr-only">
+                                <span>Grade 10</span>
+                            </label>
+                        </div>
+                        <p id="err-grade" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select your grade (Grade 6–10).
+                        </p>
+                    </div>
+
+                    <!-- Q3: Section (Permanent locked 'E:' prefix + A, B, C, D, E, F) -->
+                    <div id="q3-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label class="block text-base sm:text-lg font-bold text-stageDark">
+                                <span class="text-spotlightOrange mr-1">03.</span> Section <span class="text-red-600">*</span>
+                            </label>
+                            <span id="sectionPreviewBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-stageDark text-spotlightYellow font-mono text-xs font-extrabold tracking-wider">
+                                Selected: E: —
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-3.5">
+                            Your section code keeps <strong class="text-stageDark font-mono">E:</strong> permanently locked in front. Pick your section letter (<strong class="text-stageDark">A</strong> through <strong class="text-stageDark">F</strong>).
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <div class="inline-flex items-center rounded-xl border-2 border-stageDark bg-stone-100 overflow-hidden shrink-0 self-start">
+                                <span class="px-3.5 py-2.5 bg-stageDark text-spotlightYellow font-mono font-extrabold text-base select-none">E:</span>
+                                <span id="sectionLockedReadout" class="px-4 py-2.5 font-mono font-extrabold text-base text-stageDark min-w-[3.25rem] text-center">?</span>
+                            </div>
+
+                            <div class="grid grid-cols-6 gap-2 flex-1" id="sectionLetterGrid">
+                                <label class="option-card flex items-center justify-center py-2.5 px-2 rounded-xl border border-stone-200 cursor-pointer select-none font-mono text-sm font-extrabold text-stageDark">
+                                    <input type="radio" name="sectionLetter" value="A" class="sr-only">
+                                    <span>E:A</span>
+                                </label>
+                                <label class="option-card flex items-center justify-center py-2.5 px-2 rounded-xl border border-stone-200 cursor-pointer select-none font-mono text-sm font-extrabold text-stageDark">
+                                    <input type="radio" name="sectionLetter" value="B" class="sr-only">
+                                    <span>E:B</span>
+                                </label>
+                                <label class="option-card flex items-center justify-center py-2.5 px-2 rounded-xl border border-stone-200 cursor-pointer select-none font-mono text-sm font-extrabold text-stageDark">
+                                    <input type="radio" name="sectionLetter" value="C" class="sr-only">
+                                    <span>E:C</span>
+                                </label>
+                                <label class="option-card flex items-center justify-center py-2.5 px-2 rounded-xl border border-stone-200 cursor-pointer select-none font-mono text-sm font-extrabold text-stageDark">
+                                    <input type="radio" name="sectionLetter" value="D" class="sr-only">
+                                    <span>E:D</span>
+                                </label>
+                                <label class="option-card flex items-center justify-center py-2.5 px-2 rounded-xl border border-stone-200 cursor-pointer select-none font-mono text-sm font-extrabold text-stageDark">
+                                    <input type="radio" name="sectionLetter" value="E" class="sr-only">
+                                    <span>E:E</span>
+                                </label>
+                                <label class="option-card flex items-center justify-center py-2.5 px-2 rounded-xl border border-stone-200 cursor-pointer select-none font-mono text-sm font-extrabold text-stageDark">
+                                    <input type="radio" name="sectionLetter" value="F" class="sr-only">
+                                    <span>E:F</span>
+                                </label>
+                            </div>
+                        </div>
+                        <p id="err-sectionLetter" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select your section (E:A through E:F).
+                        </p>
+                    </div>
+
+                    <!-- Q4: Student Contact -->
+                    <div id="q4-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label for="contactInfo" class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">04.</span> Student Contact (WhatsApp Number or Email) <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-3.5">So club leads <strong class="text-stageDark">Raheel and Arham</strong> can share rehearsal schedules and casting calls.</p>
+                        <input
+                            type="text"
+                            id="contactInfo"
+                            name="contactInfo"
+                            placeholder="e.g., 0300-1234567 or student@school.edu.pk"
+                            class="w-full rounded-xl border border-stone-300 bg-stone-50/60 px-4 py-3 text-sm sm:text-base text-stageDark placeholder-stone-400 focus:border-spotlightOrange focus:bg-white focus:outline-none focus:ring-2 focus:ring-spotlightOrange/20 transition-all"
+                        >
+                        <p id="err-contactInfo" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please enter a WhatsApp number or email address.
+                        </p>
+                    </div>
+
+                    <!-- Q5: How did you hear about the club? -->
+                    <div id="q5-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">05.</span> How did you hear about the Film &amp; Drama Club? <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-3.5">Let us know what brought you to our intake form.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="referralSource" value="Poster on Campus" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-semibold text-stageDark">Poster on Campus</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="referralSource" value="Assembly Announcement" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-semibold text-stageDark">Assembly Announcement</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="referralSource" value="Raheel / Arham" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-semibold text-stageDark">Raheel / Arham</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="referralSource" value="Friends / Classmates" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-semibold text-stageDark">Friends / Classmates</span>
+                            </label>
+                            <label class="option-card sm:col-span-2 flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="referralSource" value="Other" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-semibold text-stageDark">Other</span>
+                            </label>
+                        </div>
+                        <p id="err-referralSource" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select how you heard about the club.
+                        </p>
+                    </div>
+
+                    <!-- Page 1 Navigation -->
+                    <div class="pt-3 flex items-center justify-between gap-4">
+                        <button type="button" id="resetFormBtn" onclick="window.handleResetSurvey && window.handleResetSurvey()" class="cursor-pointer px-4 py-3 rounded-xl text-sm font-semibold text-stone-500 hover:text-stageDark hover:bg-stone-200/60 transition-colors">
+                            Clear Form
+                        </button>
+                        <button type="button" data-next-page="2" onclick="window.goToSurveyPage && window.goToSurveyPage(2)" class="next-page-btn cursor-pointer px-7 py-3.5 rounded-xl bg-gradient-to-r from-spotlightOrange to-[#D96B27] hover:from-spotlightOrangeHover hover:to-spotlightOrange text-white font-bold text-sm sm:text-base shadow-lg shadow-spotlightOrange/25 transition-all flex items-center gap-2">
+                            <span class="pointer-events-none">Next Page &rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- PAGE 2: CREATIVE TRACKS, SKILLS & TASTE (5 QUESTIONS)     -->
+                <!-- ========================================================= -->
+                <div id="surveyPage2" class="survey-page hidden space-y-6">
+                    <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-spotlightOrange">Step 2 of 3</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-stageDark">Creative Tracks, Skills &amp; Taste</h2>
+                        </div>
+                        <span class="text-xs text-stone-500"><span class="text-red-600 font-bold">*</span> Required</span>
+                    </div>
+
+                    <!-- Q6: Primary Creative Roles Interested In (Multi-select) -->
+                    <div id="q6-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                            <label class="block text-base sm:text-lg font-bold text-stageDark">
+                                <span class="text-spotlightOrange mr-1">06.</span> Primary Creative Roles Interested In <span class="text-red-600">*</span>
+                            </label>
+                            <span class="text-xs font-medium text-spotlightOrange bg-spotlightOrange/10 px-2.5 py-0.5 rounded-full">Select all that apply</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">Which departments in Film &amp; Stage Production excite you the most?</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="interests" value="Acting & Stage Performance" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-lg" aria-hidden="true">&#127917;</span>
+                                <span class="text-sm font-semibold text-stageDark">Acting &amp; Stage Performance</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="interests" value="Film Directing & Cinematography" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-lg" aria-hidden="true">&#127916;</span>
+                                <span class="text-sm font-semibold text-stageDark">Film Directing &amp; Cinematography</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="interests" value="Scriptwriting & Storytelling" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-lg" aria-hidden="true">&#9997;&#65039;</span>
+                                <span class="text-sm font-semibold text-stageDark">Scriptwriting &amp; Storytelling</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="interests" value="Video Editing & Sound Design" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-lg" aria-hidden="true">&#9986;&#65039;</span>
+                                <span class="text-sm font-semibold text-stageDark">Video Editing &amp; Sound Design</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="interests" value="Set Design, Props & Costumes" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-lg" aria-hidden="true">&#127912;</span>
+                                <span class="text-sm font-semibold text-stageDark">Set Design, Props &amp; Costumes</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="interests" value="Stage Management & Lighting" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-lg" aria-hidden="true">&#128161;</span>
+                                <span class="text-sm font-semibold text-stageDark">Stage Management &amp; Lighting</span>
+                            </label>
+                        </div>
+                        <p id="err-interests" class="hidden mt-2.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please choose at least one creative role.
+                        </p>
+                    </div>
+
+                    <!-- Q7: Prior Experience -->
+                    <div id="q7-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">07.</span> Prior Acting, Filming, or Production Experience <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">All skill levels are welcome—this helps Raheel &amp; Arham balance teams!</p>
+
+                        <div class="space-y-2.5">
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="experience" value="Complete Beginner — eager to learn!" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Complete Beginner — eager to learn!</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="experience" value="Performed in school plays / skits" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Performed in school plays / skits</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="experience" value="Made short videos / edits / reels on my own" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Made short videos / edits / reels on my own</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="experience" value="Experienced in theater or filmmaking" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Experienced in theater or filmmaking</span>
+                            </label>
+                        </div>
+                        <p id="err-experience" class="hidden mt-2.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select your experience level.
+                        </p>
+                    </div>
+
+                    <!-- Q8: Favorite Film & Drama Genres (Multi-select) -->
+                    <div id="q8-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                            <label class="block text-base sm:text-lg font-bold text-stageDark">
+                                <span class="text-spotlightOrange mr-1">08.</span> Favorite Film &amp; Drama Genres <span class="text-red-600">*</span>
+                            </label>
+                            <span class="text-xs font-medium text-spotlightOrange bg-spotlightOrange/10 px-2.5 py-0.5 rounded-full">Select all that apply</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">Which genres would you enjoy writing, acting in, or filming?</p>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <label class="option-card flex items-center gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-semibold text-stageDark">
+                                <input type="checkbox" name="genres" value="Mystery & Thriller" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span>Mystery &amp; Thriller</span>
+                            </label>
+                            <label class="option-card flex items-center gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-semibold text-stageDark">
+                                <input type="checkbox" name="genres" value="Comedy & Satire" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span>Comedy &amp; Satire</span>
+                            </label>
+                            <label class="option-card flex items-center gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-semibold text-stageDark">
+                                <input type="checkbox" name="genres" value="Sci-Fi & Fantasy" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span>Sci-Fi &amp; Fantasy</span>
+                            </label>
+                            <label class="option-card flex items-center gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-semibold text-stageDark">
+                                <input type="checkbox" name="genres" value="Drama & Coming-of-Age" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span>Drama &amp; Coming-of-Age</span>
+                            </label>
+                            <label class="option-card flex items-center gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-semibold text-stageDark">
+                                <input type="checkbox" name="genres" value="Action & Adventure" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span>Action &amp; Adventure</span>
+                            </label>
+                            <label class="option-card flex items-center gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-sm font-semibold text-stageDark">
+                                <input type="checkbox" name="genres" value="Documentary & Realism" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span>Documentary &amp; Realism</span>
+                            </label>
+                        </div>
+                        <p id="err-genres" class="hidden mt-2.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select at least one genre.
+                        </p>
+                    </div>
+
+                    <!-- Q9: Equipment or Software Access (Optional) -->
+                    <div id="q9-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label class="block text-base sm:text-lg font-bold text-stageDark">
+                                <span class="text-spotlightOrange mr-1">09.</span> Equipment or Software You Have Access To
+                            </label>
+                            <span class="text-xs font-medium text-stone-400">Optional</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">Not required at all—just helps us know what production gear is available in the club.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="equipment" value="Smartphone with good camera" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Smartphone with good camera</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="equipment" value="DSLR / Mirrorless Camera" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">DSLR / Mirrorless Camera</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="equipment" value="Tripod / Mic / Lighting" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Tripod / Mic / Lighting</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="equipment" value="Laptop for Editing (CapCut, Premiere, DaVinci, etc.)" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Laptop for Editing (CapCut, Premiere, DaVinci, etc.)</span>
+                            </label>
+                            <label class="option-card sm:col-span-2 flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="equipment" value="None — just bringing myself!" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">None — just bringing myself!</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Q10: Confidence Level Performing on Stage or Camera (1-5 Scale) -->
+                    <div id="q10-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">10.</span> Confidence Level Performing on Stage or Camera <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">Rate how comfortable you feel performing in front of an audience or camera.</p>
+
+                        <div class="grid grid-cols-5 gap-2 sm:gap-3" id="confidenceScaleGrid">
+                            <label class="option-card flex flex-col items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-center">
+                                <input type="radio" name="confidence" value="1 - Prefer behind the scenes" class="sr-only">
+                                <span class="text-lg font-extrabold text-spotlightOrange">1</span>
+                                <span class="text-[10px] sm:text-xs text-stone-500 mt-1 leading-tight">Behind scenes</span>
+                            </label>
+                            <label class="option-card flex flex-col items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-center">
+                                <input type="radio" name="confidence" value="2 - Getting warmed up" class="sr-only">
+                                <span class="text-lg font-extrabold text-spotlightOrange">2</span>
+                                <span class="text-[10px] sm:text-xs text-stone-500 mt-1 leading-tight">Warming up</span>
+                            </label>
+                            <label class="option-card flex flex-col items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-center">
+                                <input type="radio" name="confidence" value="3 - Comfortable in groups" class="sr-only">
+                                <span class="text-lg font-extrabold text-spotlightOrange">3</span>
+                                <span class="text-[10px] sm:text-xs text-stone-500 mt-1 leading-tight">Group scenes</span>
+                            </label>
+                            <label class="option-card flex flex-col items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-center">
+                                <input type="radio" name="confidence" value="4 - Ready for speaking roles" class="sr-only">
+                                <span class="text-lg font-extrabold text-spotlightOrange">4</span>
+                                <span class="text-[10px] sm:text-xs text-stone-500 mt-1 leading-tight">Speaking roles</span>
+                            </label>
+                            <label class="option-card flex flex-col items-center justify-center p-3 rounded-xl border border-stone-200 cursor-pointer select-none text-center">
+                                <input type="radio" name="confidence" value="5 - Love the spotlight" class="sr-only">
+                                <span class="text-lg font-extrabold text-spotlightOrange">5</span>
+                                <span class="text-[10px] sm:text-xs text-stone-500 mt-1 leading-tight">Love spotlight</span>
+                            </label>
+                        </div>
+                        <div class="mt-2 flex justify-between text-[11px] font-medium text-stone-400 px-1">
+                            <span>1 = Prefer behind the scenes</span>
+                            <span>5 = Love the spotlight</span>
+                        </div>
+                        <p id="err-confidence" class="hidden mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select a confidence level from 1 to 5.
+                        </p>
+                    </div>
+
+                    <!-- Page 2 Navigation -->
+                    <div class="pt-3 flex items-center justify-between gap-4">
+                        <button type="button" data-prev-page="1" onclick="window.goToSurveyPage && window.goToSurveyPage(1)" class="prev-page-btn cursor-pointer px-5 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stageDark font-bold text-sm transition-colors flex items-center gap-2">
+                            <span class="pointer-events-none">&larr; Previous</span>
+                        </button>
+                        <button type="button" data-next-page="3" onclick="window.goToSurveyPage && window.goToSurveyPage(3)" class="next-page-btn cursor-pointer px-7 py-3.5 rounded-xl bg-gradient-to-r from-spotlightOrange to-[#D96B27] hover:from-spotlightOrangeHover hover:to-spotlightOrange text-white font-bold text-sm sm:text-base shadow-lg shadow-spotlightOrange/25 transition-all flex items-center gap-2">
+                            <span class="pointer-events-none">Next Page &rarr;</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- PAGE 3: AVAILABILITY, AUDITIONS & PITCH (4 QUESTIONS)     -->
+                <!-- ========================================================= -->
+                <div id="surveyPage3" class="survey-page hidden space-y-6">
+                    <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-spotlightOrange">Step 3 of 3 &bull; Final Step</span>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-stageDark">Availability, Auditions &amp; Pitch</h2>
+                        </div>
+                        <span class="text-xs text-stone-500"><span class="text-red-600 font-bold">*</span> Required</span>
+                    </div>
+
+                    <!-- Q11: Evening Rehearsal & Shoot Availability (Multi-select) -->
+                    <div id="q11-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">11.</span> Evening Rehearsal &amp; Shoot Availability <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">Which SMS AKS Evening slots work best for table reads, shoots, and rehearsals?</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="availability" value="Monday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Monday Evening</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="availability" value="Tuesday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Tuesday Evening</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="availability" value="Wednesday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Wednesday Evening</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="availability" value="Thursday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Thursday Evening</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="availability" value="Friday Evening" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Friday Evening</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="checkbox" name="availability" value="Weekend Special Shoots" class="w-4 h-4 accent-spotlightOrange rounded">
+                                <span class="text-sm font-medium text-stageDark">Weekend Special Shoots</span>
+                            </label>
+                        </div>
+                        <p id="err-availability" class="hidden mt-2.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select at least one available time slot.
+                        </p>
+                    </div>
+
+                    <!-- Q12: Preferred First Club Activity -->
+                    <div id="q12-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">12.</span> Preferred First Club Activity <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">What should our very first production project be?</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="firstActivity" value="5-Minute Short Film Production" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">5-Minute Short Film Production</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="firstActivity" value="Live Stage One-Act Play" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Live Stage One-Act Play</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="firstActivity" value="Improv & Acting Workshop" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Improv &amp; Acting Workshop</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="firstActivity" value="Trailer / Commercial Remake Challenge" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Trailer / Commercial Remake Challenge</span>
+                            </label>
+                        </div>
+                        <p id="err-firstActivity" class="hidden mt-2.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select a preferred first club activity.
+                        </p>
+                    </div>
+
+                    <!-- Q13: Audition or Table-Read Willingness -->
+                    <div id="q13-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <label class="block text-base sm:text-lg font-bold text-stageDark mb-1">
+                            <span class="text-spotlightOrange mr-1">13.</span> Are you willing to participate in an informal audition or creative table-read? <span class="text-red-600">*</span>
+                        </label>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-4">Don't worry—our auditions are relaxed, friendly, and supportive!</p>
+
+                        <div class="space-y-2.5">
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="auditionWillingness" value="Yes, count me in!" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Yes, count me in!</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="auditionWillingness" value="Yes, but I prefer crew/production roles" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Yes, but I prefer crew/production roles</span>
+                            </label>
+                            <label class="option-card flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer select-none">
+                                <input type="radio" name="auditionWillingness" value="Maybe — would like more details first" class="w-4 h-4 accent-spotlightOrange">
+                                <span class="text-sm font-bold text-stageDark">Maybe — would like more details first</span>
+                            </label>
+                        </div>
+                        <p id="err-auditionWillingness" class="hidden mt-2.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                            <span>&#9888;</span> Please select an option for auditions / table-reads.
+                        </p>
+                    </div>
+
+                    <!-- Q14: Creative Pitch / Notes for Raheel & Arham (Optional, 600 chars max) -->
+                    <div id="q14-block" class="question-block rounded-xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm transition-all">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="creativePitch" class="block text-base sm:text-lg font-bold text-stageDark">
+                                <span class="text-spotlightOrange mr-1">14.</span> Creative Pitch / Notes for Raheel &amp; Arham
+                            </label>
+                            <span class="text-xs font-medium text-stone-400">Optional</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-stone-500 mb-3.5">
+                            Share a short film idea, your favorite film/play, or a portfolio link directly with <strong class="text-stageDark">Raheel &amp; Arham</strong>!
+                        </p>
+                        <textarea
+                            id="creativePitch"
+                            name="creativePitch"
+                            rows="4"
+                            maxlength="600"
+                            placeholder="Write your pitch, favorite movie, or paste a Google Drive / YouTube link..."
+                            class="w-full rounded-xl border border-stone-300 bg-stone-50/60 px-4 py-3 text-sm sm:text-base text-stageDark placeholder-stone-400 focus:border-spotlightOrange focus:bg-white focus:outline-none focus:ring-2 focus:ring-spotlightOrange/20 transition-all"
+                        ></textarea>
+                        <div class="mt-1.5 flex justify-end">
+                            <span id="charCounter" class="text-xs text-stone-400">0 / 600</span>
+                        </div>
+                    </div>
+
+                    <!-- Page 3 Navigation & Final Submit -->
+                    <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <button type="button" data-prev-page="2" onclick="window.goToSurveyPage && window.goToSurveyPage(2)" class="prev-page-btn cursor-pointer w-full sm:w-auto px-5 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-stageDark font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                            <span class="pointer-events-none">&larr; Previous</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            id="submitSurveyBtn"
+                            onclick="window.handleSubmitSurvey && window.handleSubmitSurvey()"
+                            class="cursor-pointer w-full sm:w-auto min-w-[240px] px-8 py-3.5 rounded-xl bg-gradient-to-r from-spotlightOrange to-[#D96B27] hover:from-spotlightOrangeHover hover:to-spotlightOrange text-white font-bold text-base shadow-lg shadow-spotlightOrange/30 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            <span id="submitBtnText" class="pointer-events-none">Submit Application</span>
+                            <svg id="submitBtnIcon" class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            <svg id="submitBtnSpinner" class="hidden animate-spin h-5 w-5 text-white pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- COMPLETION SCREEN                                         -->
+        <!-- ========================================================= -->
+        <div id="completionContainer" class="hidden space-y-5 view-transition">
+            <div class="bg-parchmentCard rounded-2xl shadow-xl border border-stone-200/80 overflow-hidden">
+                <div class="bg-stageDark px-6 py-4 flex items-center justify-between border-b-2 border-spotlightOrange">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-spotlightYellow">SMS AKS EVENING &bull; FILM AND DRAMA CLUB</span>
+                    <span class="text-xs font-semibold text-stone-300">Led by Raheel &amp; Arham</span>
+                </div>
+
+                <div class="px-6 sm:px-10 py-9 text-center">
+                    <div class="animate-badge mx-auto w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-500/30 flex items-center justify-center shadow-inner mb-5">
+                        <svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path class="animate-check-path" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-stageDark tracking-tight">
+                        Application Submitted!
+                    </h2>
+                    <p id="emailDeliveryStatusText" class="mt-2.5 text-sm sm:text-base text-stone-600 max-w-lg mx-auto leading-relaxed">
+                        Thank you for applying to the <strong class="text-stageDark">SMS AKS Evening Film &amp; Drama Club</strong>. Your responses have been dispatched to <strong class="text-spotlightOrange">juneasad12@gmail.com</strong> for Raheel &amp; Arham to review.
+                    </p>
+
+                    <!-- Reference Code Box -->
+                    <div class="mt-6 max-w-md mx-auto rounded-2xl border border-stone-200 bg-gradient-to-b from-stone-50 to-white p-5 shadow-sm">
+                        <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Applicant Reference Code</div>
+                        <div id="referenceCodeValue" class="mt-1.5 font-mono text-2xl sm:text-3xl font-extrabold text-stageDark tracking-widest">FDC-0000</div>
+                        <button type="button" id="copyRefCodeBtn" onclick="window.copyReferenceCode && window.copyReferenceCode()" class="cursor-pointer mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-stageDark hover:bg-stageCharcoal text-spotlightYellow text-xs font-bold transition-colors">
+                            <span>Copy Reference Code</span>
+                        </button>
+                    </div>
+
+                    <!-- Submitted Summary Card -->
+                    <div id="submittedSummaryBox" class="mt-7 text-left rounded-2xl border border-stone-200 bg-white p-5 sm:p-6 shadow-sm space-y-2.5 text-sm">
+                        <!-- Populated dynamically on submit -->
+                    </div>
+
+                    <!-- Action Buttons: Open in Gmail (Web), mailto: backup, and Submit Another -->
+                    <div class="mt-7 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+                        <a id="gmailComposeLink" href="https://mail.google.com/mail/?view=cm&fs=1&to=juneasad12@gmail.com" target="_blank" rel="noopener noreferrer" class="cursor-pointer w-full sm:w-auto px-5 py-3 rounded-xl bg-spotlightOrange hover:bg-spotlightOrangeHover text-white font-bold text-sm shadow-sm transition-colors text-center">
+                            Open in Gmail (Web)
+                        </a>
+                        <a id="mailtoFallbackLink" href="mailto:juneasad12@gmail.com" class="cursor-pointer w-full sm:w-auto px-5 py-3 rounded-xl border border-spotlightOrange bg-spotlightOrange/10 hover:bg-spotlightOrange/20 text-spotlightOrange font-bold text-sm transition-colors text-center">
+                            mailto:juneasad12@gmail.com
+                        </a>
+                        <button type="button" id="submitAnotherBtn" onclick="window.resetToStart && window.resetToStart()" class="cursor-pointer w-full sm:w-auto px-6 py-3 rounded-xl bg-stageDark hover:bg-stageCharcoal text-white font-bold text-sm transition-colors">
+                            Submit Another Response
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-center text-xs text-stone-500 space-y-2">
+            <p class="font-semibold text-stageDark">SMS AKS EVENING &bull; FILM AND DRAMA CLUB</p>
+            <p>Led and Co-Led by Raheel and Arham &bull; Responses routed to juneasad12@gmail.com</p>
+            <div class="pt-1">
+                <button type="button" id="footerLeadsBtn" onclick="window.openLeadsModal && window.openLeadsModal()" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/80 hover:bg-white border border-stone-300 text-stone-700 font-semibold transition-colors">
+                    <span>Club Leads Roster &amp; CSV Export (<span id="footerSavedCount">0</span>)</span>
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- CLUB LEADS ROSTER MODAL                                   -->
+    <!-- ========================================================= -->
+    <div id="leadsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-stone-200 overflow-hidden">
+            <div class="px-6 py-4 bg-stageDark text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-spotlightYellow">Club Leads Roster (Local Backup)</h3>
+                    <p class="text-xs text-stone-300">Submissions saved on this device &amp; sent to juneasad12@gmail.com</p>
+                </div>
+                <button type="button" id="closeLeadsModalBtn" onclick="window.closeLeadsModal && window.closeLeadsModal()" class="cursor-pointer w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold">
+                    &times;
+                </button>
+            </div>
+            <div id="leadsModalBody" class="p-6 overflow-y-auto flex-1 space-y-3 text-sm">
+                <!-- Populated dynamically -->
+            </div>
+            <div class="px-6 py-4 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                <button type="button" id="clearLocalLeadsBtn" onclick="window.clearSavedLeads && window.clearSavedLeads()" class="cursor-pointer px-4 py-2 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 border border-red-200 transition-colors">
+                    Clear Local List
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="exportCsvBtn" onclick="window.downloadResponsesCsv && window.downloadResponsesCsv()" class="cursor-pointer px-5 py-2.5 rounded-xl bg-spotlightOrange hover:bg-spotlightOrangeHover text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+                        Download CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- INTERACTIVE APPLICATION SCRIPT                            -->
+    <!-- ========================================================= -->
+    <script>
+        (function () {
+            "use strict";
+
+            var STORAGE_KEY = "sms_film_drama_club_responses_v1";
+            var TARGET_EMAIL = "juneasad12@gmail.com";
+            var currentPage = 1;
+            var totalPages = 3;
+            var lastReferenceCode = "";
+
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            function getSavedResponses() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    var parsed = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveResponsesList(list) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                } catch (e) {
+                    // Ignore storage errors in restricted environments
+                }
+                updateSavedCounters();
+            }
+
+            function updateSavedCounters() {
+                var count = getSavedResponses().length;
+                var b1 = byId("savedCountBadge");
+                var b2 = byId("footerSavedCount");
+                if (b1) b1.textContent = String(count);
+                if (b2) b2.textContent = String(count);
+            }
+
+            function showToast(msg, isError) {
+                var banner = byId("toastBanner");
+                var textEl = byId("toastMessage");
+                var iconEl = byId("toastIcon");
+                if (!banner || !textEl) return;
+                textEl.textContent = msg;
+                if (iconEl) {
+                    iconEl.textContent = isError ? "!" : "\u2605";
+                    iconEl.className = isError ? "text-red-400 font-extrabold text-lg" : "text-spotlightYellow text-lg";
+                }
+                banner.classList.remove("hidden");
+                clearTimeout(window.__toastTimer);
+                window.__toastTimer = setTimeout(function () {
+                    banner.classList.add("hidden");
+                }, 3800);
+            }
+
+            function syncOptionCardStyles() {
+                var cards = document.querySelectorAll(".option-card");
+                for (var i = 0; i < cards.length; i++) {
+                    var card = cards[i];
+                    var input = card.querySelector("input[type='radio'], input[type='checkbox']");
+                    if (input && input.checked) {
+                        card.classList.add("selected");
+                    } else {
+                        card.classList.remove("selected");
+                    }
+                }
+
+                var selectedSec = document.querySelector("input[name='sectionLetter']:checked");
+                var readout = byId("sectionLockedReadout");
+                var badge = byId("sectionPreviewBadge");
+                if (selectedSec) {
+                    var letter = selectedSec.value;
+                    if (readout) readout.textContent = letter;
+                    if (badge) badge.textContent = "Selected: E:" + letter;
+                } else {
+                    if (readout) readout.textContent = "?";
+                    if (badge) badge.textContent = "Selected: E: —";
+                }
+            }
+
+            function updateProgress() {
+                var checks = [
+                    !!(byId("fullName") && byId("fullName").value.trim()),
+                    !!document.querySelector("input[name='grade']:checked"),
+                    !!document.querySelector("input[name='sectionLetter']:checked"),
+                    !!(byId("contactInfo") && byId("contactInfo").value.trim()),
+                    !!document.querySelector("input[name='referralSource']:checked"),
+                    document.querySelectorAll("input[name='interests']:checked").length > 0,
+                    !!document.querySelector("input[name='experience']:checked"),
+                    document.querySelectorAll("input[name='genres']:checked").length > 0,
+                    !!document.querySelector("input[name='confidence']:checked"),
+                    document.querySelectorAll("input[name='availability']:checked").length > 0,
+                    !!document.querySelector("input[name='firstActivity']:checked"),
+                    !!document.querySelector("input[name='auditionWillingness']:checked")
+                ];
+                var done = 0;
+                for (var i = 0; i < checks.length; i++) {
+                    if (checks[i]) done++;
+                }
+                var pct = Math.round((done / checks.length) * 100);
+                var fill = byId("progressFill");
+                var txt = byId("progressText");
+                if (fill) fill.style.width = pct + "%";
+                if (txt) txt.textContent = pct + "%";
+            }
+
+            function setFieldError(blockId, errId, hasError) {
+                var block = byId(blockId);
+                var err = byId(errId);
+                if (err) {
+                    if (hasError) err.classList.remove("hidden");
+                    else err.classList.add("hidden");
+                }
+                if (block) {
+                    block.classList.remove("shake-card");
+                    if (hasError) {
+                        void block.offsetWidth;
+                        block.classList.add("shake-card");
+                    }
+                }
+            }
+
+            function validatePage(pageNum) {
+                var firstBadEl = null;
+
+                if (pageNum === 1) {
+                    var nameVal = byId("fullName") ? byId("fullName").value.trim() : "";
+                    var gradeChecked = document.querySelector("input[name='grade']:checked");
+                    var secChecked = document.querySelector("input[name='sectionLetter']:checked");
+                    var contactVal = byId("contactInfo") ? byId("contactInfo").value.trim() : "";
+                    var refChecked = document.querySelector("input[name='referralSource']:checked");
+
+                    setFieldError("q1-block", "err-fullName", !nameVal);
+                    if (!nameVal && !firstBadEl) firstBadEl = byId("q1-block");
+
+                    setFieldError("q2-block", "err-grade", !gradeChecked);
+                    if (!gradeChecked && !firstBadEl) firstBadEl = byId("q2-block");
+
+                    setFieldError("q3-block", "err-sectionLetter", !secChecked);
+                    if (!secChecked && !firstBadEl) firstBadEl = byId("q3-block");
+
+                    setFieldError("q4-block", "err-contactInfo", !contactVal);
+                    if (!contactVal && !firstBadEl) firstBadEl = byId("q4-block");
+
+                    setFieldError("q5-block", "err-referralSource", !refChecked);
+                    if (!refChecked && !firstBadEl) firstBadEl = byId("q5-block");
+                } else if (pageNum === 2) {
+                    var rolesLen = document.querySelectorAll("input[name='interests']:checked").length;
+                    var expChecked = document.querySelector("input[name='experience']:checked");
+                    var genresLen = document.querySelectorAll("input[name='genres']:checked").length;
+                    var confChecked = document.querySelector("input[name='confidence']:checked");
+
+                    setFieldError("q6-block", "err-interests", rolesLen === 0);
+                    if (rolesLen === 0 && !firstBadEl) firstBadEl = byId("q6-block");
+
+                    setFieldError("q7-block", "err-experience", !expChecked);
+                    if (!expChecked && !firstBadEl) firstBadEl = byId("q7-block");
+
+                    setFieldError("q8-block", "err-genres", genresLen === 0);
+                    if (genresLen === 0 && !firstBadEl) firstBadEl = byId("q8-block");
+
+                    setFieldError("q10-block", "err-confidence", !confChecked);
+                    if (!confChecked && !firstBadEl) firstBadEl = byId("q10-block");
+                } else if (pageNum === 3) {
+                    var availLen = document.querySelectorAll("input[name='availability']:checked").length;
+                    var actChecked = document.querySelector("input[name='firstActivity']:checked");
+                    var audChecked = document.querySelector("input[name='auditionWillingness']:checked");
+
+                    setFieldError("q11-block", "err-availability", availLen === 0);
+                    if (availLen === 0 && !firstBadEl) firstBadEl = byId("q11-block");
+
+                    setFieldError("q12-block", "err-firstActivity", !actChecked);
+                    if (!actChecked && !firstBadEl) firstBadEl = byId("q12-block");
+
+                    setFieldError("q13-block", "err-auditionWillingness", !audChecked);
+                    if (!audChecked && !firstBadEl) firstBadEl = byId("q13-block");
+                }
+
+                if (firstBadEl) {
+                    firstBadEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                    showToast("Please complete the highlighted required question(s).", true);
+                    return false;
+                }
+                return true;
+            }
+
+            function renderPage(targetPage) {
+                currentPage = targetPage;
+                for (var p = 1; p <= totalPages; p++) {
+                    var pageEl = byId("surveyPage" + p);
+                    if (pageEl) {
+                        if (p === currentPage) pageEl.classList.remove("hidden");
+                        else pageEl.classList.add("hidden");
+                    }
+                }
+
+                var topInd = byId("topPageIndicator");
+                if (topInd) topInd.textContent = "Page " + currentPage + " of " + totalPages;
+
+                var pills = document.querySelectorAll(".step-pill");
+                for (var i = 0; i < pills.length; i++) {
+                    var pill = pills[i];
+                    var stepNum = parseInt(pill.getAttribute("data-step-tab"), 10);
+                    var numBadge = pill.querySelector(".step-num");
+                    if (stepNum === currentPage) {
+                        pill.className = "step-pill flex items-center gap-2.5 p-2.5 rounded-xl border border-spotlightOrange bg-spotlightOrange/10 transition-all";
+                        if (numBadge) numBadge.className = "step-num w-7 h-7 rounded-lg bg-spotlightOrange text-white font-extrabold text-xs flex items-center justify-center shrink-0";
+                    } else if (stepNum < currentPage) {
+                        pill.className = "step-pill flex items-center gap-2.5 p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-50/70 transition-all";
+                        if (numBadge) numBadge.className = "step-num w-7 h-7 rounded-lg bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0";
+                    } else {
+                        pill.className = "step-pill flex items-center gap-2.5 p-2.5 rounded-xl border border-stone-200 bg-stone-50 transition-all";
+                        if (numBadge) numBadge.className = "step-num w-7 h-7 rounded-lg bg-stone-200 text-stone-600 font-extrabold text-xs flex items-center justify-center shrink-0";
+                    }
+                }
+
+                var surveyCard = byId("surveyContainer");
+                if (surveyCard) {
+                    surveyCard.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+
+            window.goToSurveyPage = function (targetPage) {
+                if (targetPage > currentPage) {
+                    if (!validatePage(currentPage)) return;
+                }
+                renderPage(targetPage);
+            };
+
+            function collectCheckedValues(name) {
+                var nodes = document.querySelectorAll("input[name='" + name + "']:checked");
+                var out = [];
+                for (var i = 0; i < nodes.length; i++) {
+                    out.push(nodes[i].value);
+                }
+                return out;
+            }
+
+            function getRadioValue(name) {
+                var el = document.querySelector("input[name='" + name + "']:checked");
+                return el ? el.value : "";
+            }
+
+            function generateRefCode() {
+                var num = Math.floor(1000 + Math.random() * 9000);
+                return "FDC-" + num;
+            }
+
+            function buildEmailSubjectAndBody(data) {
+                var subject = "[" + data.referenceCode + "] Film & Drama Club Application - " + data.fullName + " (" + data.grade + " " + data.section + ")";
+                var bodyLines = [
+                    "SMS AKS EVENING | FILM AND DRAMA CLUB APPLICATION",
+                    "Led and Co-Led by Raheel and Arham",
+                    "--------------------------------------------------",
+                    "Reference Code: " + data.referenceCode,
+                    "Submitted At: " + data.submittedAt,
+                    "Full Name: " + data.fullName,
+                    "Grade: " + data.grade,
+                    "Section: " + data.section,
+                    "Contact: " + data.contactInfo,
+                    "Referral Source: " + data.referralSource,
+                    "Creative Roles: " + data.interests.join(", "),
+                    "Experience Level: " + data.experience,
+                    "Favorite Genres: " + data.genres.join(", "),
+                    "Equipment/Software: " + (data.equipment.length ? data.equipment.join(", ") : "None specified"),
+                    "Stage/Camera Confidence: " + data.confidence,
+                    "Evening Availability: " + data.availability.join(", "),
+                    "Preferred First Project: " + data.firstActivity,
+                    "Audition / Table-Read: " + data.auditionWillingness,
+                    "Creative Pitch / Note: " + (data.creativePitch || "N/A")
+                ];
+                return {
+                    subject: subject,
+                    body: bodyLines.join("\n")
+                };
+            }
+
+            function buildMailtoHref(data) {
+                var bundle = buildEmailSubjectAndBody(data);
+                return "mailto:" + TARGET_EMAIL + "?subject=" + encodeURIComponent(bundle.subject) + "&body=" + encodeURIComponent(bundle.body);
+            }
+
+            function buildGmailComposeHref(data) {
+                var bundle = buildEmailSubjectAndBody(data);
+                return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(TARGET_EMAIL) + "&su=" + encodeURIComponent(bundle.subject) + "&body=" + encodeURIComponent(bundle.body);
+            }
+
+            function dispatchNativeFormSubmit(submission) {
+                var proxyForm = byId("nativeFormSubmitProxy");
+                var subjectEl = byId("proxySubject");
+                var fieldsContainer = byId("proxyDynamicFields");
+                if (!proxyForm || !subjectEl || !fieldsContainer) return false;
+
+                subjectEl.value = "[" + submission.referenceCode + "] Film & Drama Club Application - " + submission.fullName;
+
+                var fields = {
+                    "Reference Code": submission.referenceCode,
+                    "Submitted At": submission.submittedAt,
+                    "Club": "SMS AKS EVENING | FILM AND DRAMA CLUB (Led by Raheel & Arham)",
+                    "Full Name": submission.fullName,
+                    "Grade": submission.grade,
+                    "Section": submission.section,
+                    "Student Contact": submission.contactInfo,
+                    "Heard About Club Via": submission.referralSource,
+                    "Primary Creative Roles": submission.interests.join(", "),
+                    "Prior Experience": submission.experience,
+                    "Favorite Genres": submission.genres.join(", "),
+                    "Equipment & Software": submission.equipment.length ? submission.equipment.join(", ") : "None specified",
+                    "Stage & Camera Confidence": submission.confidence,
+                    "Evening Availability": submission.availability.join(", "),
+                    "Preferred First Club Activity": submission.firstActivity,
+                    "Audition / Table-Read Willingness": submission.auditionWillingness,
+                    "Creative Pitch / Notes for Raheel & Arham": submission.creativePitch || "None provided"
+                };
+
+                var htmlInputs = "";
+                for (var key in fields) {
+                    if (Object.prototype.hasOwnProperty.call(fields, key)) {
+                        htmlInputs += '<input type="hidden" name="' + escapeHtml(key) + '" value="' + escapeHtml(fields[key]) + '">';
+                    }
+                }
+                fieldsContainer.innerHTML = htmlInputs;
+
+                try {
+                    proxyForm.submit();
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            window.handleSubmitSurvey = function () {
+                if (!validatePage(3)) return;
+
+                var btn = byId("submitSurveyBtn");
+                var btnText = byId("submitBtnText");
+                var btnIcon = byId("submitBtnIcon");
+                var btnSpinner = byId("submitBtnSpinner");
+
+                if (btn) btn.disabled = true;
+                if (btnText) btnText.textContent = "Sending to " + TARGET_EMAIL + "...";
+                if (btnIcon) btnIcon.classList.add("hidden");
+                if (btnSpinner) btnSpinner.classList.remove("hidden");
+
+                var refCode = generateRefCode();
+                lastReferenceCode = refCode;
+
+                var sectionLetter = getRadioValue("sectionLetter");
+                var submission = {
+                    referenceCode: refCode,
+                    submittedAt: new Date().toLocaleString(),
+                    fullName: byId("fullName").value.trim(),
+                    grade: getRadioValue("grade"),
+                    section: "E:" + sectionLetter,
+                    contactInfo: byId("contactInfo").value.trim(),
+                    referralSource: getRadioValue("referralSource"),
+                    interests: collectCheckedValues("interests"),
+                    experience: getRadioValue("experience"),
+                    genres: collectCheckedValues("genres"),
+                    equipment: collectCheckedValues("equipment"),
+                    confidence: getRadioValue("confidence"),
+                    availability: collectCheckedValues("availability"),
+                    firstActivity: getRadioValue("firstActivity"),
+                    auditionWillingness: getRadioValue("auditionWillingness"),
+                    creativePitch: byId("creativePitch") ? byId("creativePitch").value.trim() : ""
+                };
+
+                // Save local backup immediately
+                var existing = getSavedResponses();
+                existing.unshift(submission);
+                saveResponsesList(existing);
+
+                var posted = dispatchNativeFormSubmit(submission);
+
+                setTimeout(function () {
+                    finishCompletionView(submission, posted);
+                }, 450);
+            };
+
+            function finishCompletionView(submission, dispatched) {
+                var btn = byId("submitSurveyBtn");
+                var btnText = byId("submitBtnText");
+                var btnIcon = byId("submitBtnIcon");
+                var btnSpinner = byId("submitBtnSpinner");
+
+                if (btn) btn.disabled = false;
+                if (btnText) btnText.textContent = "Submit Application";
+                if (btnIcon) btnIcon.classList.remove("hidden");
+                if (btnSpinner) btnSpinner.classList.add("hidden");
+
+                var refEl = byId("referenceCodeValue");
+                if (refEl) refEl.textContent = submission.referenceCode;
+
+                var statusEl = byId("emailDeliveryStatusText");
+                if (statusEl) {
+                    if (dispatched) {
+                        statusEl.innerHTML = 'Thank you, <strong class="text-stageDark">' + escapeHtml(submission.fullName) + '</strong>! Your form post has been sent to FormSubmit for <strong class="text-spotlightOrange">' + TARGET_EMAIL + '</strong> (<strong class="text-stageDark">Raheel &amp; Arham</strong>). If this is the first submission to this email, check <strong class="text-stageDark">' + TARGET_EMAIL + '</strong> (including Spam) to activate FormSubmit, or use the Gmail / mailto backup buttons below.';
+                    } else {
+                        statusEl.innerHTML = 'Saved locally for <strong class="text-stageDark">' + escapeHtml(submission.fullName) + '</strong>! Use <strong class="text-spotlightOrange">Open in Gmail (Web)</strong> or <strong class="text-spotlightOrange">mailto:</strong> below to send directly to <strong>' + TARGET_EMAIL + '</strong>.';
+                    }
+                }
+
+                var gmailEl = byId("gmailComposeLink");
+                if (gmailEl) gmailEl.setAttribute("href", buildGmailComposeHref(submission));
+
+                var mailtoEl = byId("mailtoFallbackLink");
+                if (mailtoEl) mailtoEl.setAttribute("href", buildMailtoHref(submission));
+
+                var summaryBox = byId("submittedSummaryBox");
+                if (summaryBox) {
+                    summaryBox.innerHTML =
+                        '<div class="font-bold text-stageDark border-b border-stone-200 pb-2 mb-2">Application Summary</div>' +
+                        '<div><span class="text-stone-500">Applicant:</span> <strong>' + escapeHtml(submission.fullName) + '</strong> (' + escapeHtml(submission.grade) + ' &bull; <span class="font-mono font-bold text-spotlightOrange">' + escapeHtml(submission.section) + '</span>)</div>' +
+                        '<div><span class="text-stone-500">Contact:</span> ' + escapeHtml(submission.contactInfo) + '</div>' +
+                        '<div><span class="text-stone-500">Creative Roles:</span> ' + escapeHtml(submission.interests.join(", ")) + '</div>' +
+                        '<div><span class="text-stone-500">Experience:</span> ' + escapeHtml(submission.experience) + '</div>' +
+                        '<div><span class="text-stone-500">Genres:</span> ' + escapeHtml(submission.genres.join(", ")) + '</div>' +
+                        '<div><span class="text-stone-500">Confidence:</span> ' + escapeHtml(submission.confidence) + '</div>' +
+                        '<div><span class="text-stone-500">Availability:</span> ' + escapeHtml(submission.availability.join(", ")) + '</div>' +
+                        '<div><span class="text-stone-500">First Project Vote:</span> ' + escapeHtml(submission.firstActivity) + '</div>' +
+                        '<div><span class="text-stone-500">Audition Willingness:</span> ' + escapeHtml(submission.auditionWillingness) + '</div>' +
+                        (submission.creativePitch ? '<div><span class="text-stone-500">Pitch / Notes:</span> ' + escapeHtml(submission.creativePitch) + '</div>' : '');
+                }
+
+                var surveyContainer = byId("surveyContainer");
+                var completionContainer = byId("completionContainer");
+                var progressBar = byId("progressBarWrapper");
+                if (surveyContainer) surveyContainer.classList.add("hidden");
+                if (progressBar) progressBar.classList.add("hidden");
+                if (completionContainer) {
+                    completionContainer.classList.remove("hidden");
+                    completionContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+
+                showToast("Application recorded (" + submission.referenceCode + ")!", false);
+            }
+
+            function escapeHtml(str) {
+                return String(str || "")
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            window.copyReferenceCode = function () {
+                var code = lastReferenceCode || (byId("referenceCodeValue") ? byId("referenceCodeValue").textContent : "");
+                if (!code) return;
+                var tempInput = document.createElement("input");
+                tempInput.value = code;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Copied reference code: " + code, false);
+                } catch (e) {
+                    showToast("Reference code: " + code, false);
+                }
+                document.body.removeChild(tempInput);
+            };
+
+            window.handleResetSurvey = function () {
+                var form = byId("clubSurveyForm");
+                if (form) form.reset();
+                var errEls = document.querySelectorAll("[id^='err-']");
+                for (var i = 0; i < errEls.length; i++) {
+                    errEls[i].classList.add("hidden");
+                }
+                var blocks = document.querySelectorAll(".question-block");
+                for (var j = 0; j < blocks.length; j++) {
+                    blocks[j].classList.remove("shake-card");
+                }
+                var counter = byId("charCounter");
+                if (counter) counter.textContent = "0 / 600";
+                syncOptionCardStyles();
+                updateProgress();
+                renderPage(1);
+                showToast("Form cleared.", false);
+            };
+
+            window.resetToStart = function () {
+                window.handleResetSurvey();
+                var completionContainer = byId("completionContainer");
+                var surveyContainer = byId("surveyContainer");
+                var progressBar = byId("progressBarWrapper");
+                if (completionContainer) completionContainer.classList.add("hidden");
+                if (surveyContainer) surveyContainer.classList.remove("hidden");
+                if (progressBar) progressBar.classList.remove("hidden");
+            };
+
+            window.openLeadsModal = function () {
+                var modal = byId("leadsModal");
+                var body = byId("leadsModalBody");
+                if (!modal || !body) return;
+
+                var list = getSavedResponses();
+                if (list.length === 0) {
+                    body.innerHTML = '<div class="text-center py-8 text-stone-500">No applications recorded on this browser yet.</div>';
+                } else {
+                    var html = "";
+                    for (var i = 0; i < list.length; i++) {
+                        var item = list[i];
+                        html +=
+                            '<div class="p-4 rounded-xl border border-stone-200 bg-stone-50/70 space-y-1">' +
+                                '<div class="flex items-center justify-between gap-2">' +
+                                    '<span class="font-extrabold text-stageDark">' + escapeHtml(item.fullName) + ' <span class="text-xs font-mono px-2 py-0.5 rounded bg-stageDark text-spotlightYellow ml-1">' + escapeHtml(item.grade) + ' | ' + escapeHtml(item.section) + '</span></span>' +
+                                    '<span class="font-mono text-xs font-bold text-spotlightOrange">' + escapeHtml(item.referenceCode) + '</span>' +
+                                '</div>' +
+                                '<div class="text-xs text-stone-600">Contact: ' + escapeHtml(item.contactInfo) + ' &bull; ' + escapeHtml(item.submittedAt) + '</div>' +
+                                '<div class="text-xs text-stone-700 pt-1"><strong>Roles:</strong> ' + escapeHtml((item.interests || []).join(", ")) + '</div>' +
+                            '</div>';
+                    }
+                    body.innerHTML = html;
+                }
+                modal.classList.remove("hidden");
+            };
+
+            window.closeLeadsModal = function () {
+                var modal = byId("leadsModal");
+                if (modal) modal.classList.add("hidden");
+            };
+
+            window.clearSavedLeads = function () {
+                saveResponsesList([]);
+                window.openLeadsModal();
+                showToast("Local backup list cleared.", false);
+            };
+
+            window.downloadResponsesCsv = function () {
+                var list = getSavedResponses();
+                if (list.length === 0) {
+                    showToast("No responses to export yet.", true);
+                    return;
+                }
+                var headers = [
+                    "Reference Code", "Submitted At", "Full Name", "Grade", "Section",
+                    "Contact", "Referral Source", "Creative Roles", "Experience",
+                    "Genres", "Equipment", "Confidence", "Availability",
+                    "First Activity", "Audition Willingness", "Creative Pitch"
+                ];
+                var rows = [headers.join(",")];
+                for (var i = 0; i < list.length; i++) {
+                    var r = list[i];
+                    var vals = [
+                        r.referenceCode, r.submittedAt, r.fullName, r.grade, r.section,
+                        r.contactInfo, r.referralSource, (r.interests || []).join("; "), r.experience,
+                        (r.genres || []).join("; "), (r.equipment || []).join("; "), r.confidence,
+                        (r.availability || []).join("; "), r.firstActivity, r.auditionWillingness, r.creativePitch
+                    ].map(function (v) {
+                        return '"' + String(v || "").replace(/"/g, '""') + '"';
+                    });
+                    rows.push(vals.join(","));
+                }
+                var blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement("a");
+                link.href = url;
+                link.download = "SMS_AKS_Film_Drama_Club_Leads.csv";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast("CSV exported!", false);
+            };
+
+            function initSurveyApp() {
+                var form = byId("clubSurveyForm");
+                if (form) {
+                    form.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        window.handleSubmitSurvey();
+                    });
+                    form.addEventListener("change", function () {
+                        syncOptionCardStyles();
+                        updateProgress();
+                    });
+                    form.addEventListener("input", function () {
+                        updateProgress();
+                    });
+                }
+
+                var pitchEl = byId("creativePitch");
+                var counterEl = byId("charCounter");
+                if (pitchEl && counterEl) {
+                    pitchEl.addEventListener("input", function () {
+                        counterEl.textContent = pitchEl.value.length + " / 600";
+                    });
+                }
+
+                var openModalTopBtn = byId("openLeadsModalBtn");
+                if (openModalTopBtn) {
+                    openModalTopBtn.addEventListener("click", window.openLeadsModal);
+                }
+
+                var leadsModal = byId("leadsModal");
+                if (leadsModal) {
+                    leadsModal.addEventListener("click", function (e) {
+                        if (e.target === leadsModal) {
+                            window.closeLeadsModal();
+                        }
+                    });
+                }
+
+                updateSavedCounters();
+                syncOptionCardStyles();
+                updateProgress();
+            }
+
+            initSurveyApp();
+        })();
+    </script>
+</body>
+</html>
